@@ -1,0 +1,77 @@
+<div class="auth-shell">
+  <aside class="auth-side">
+    <div class="brand-mark">
+      <span class="dot"></span>
+      <span class="name">HMI<span>·</span>BOARD</span>
+    </div>
+
+    <div class="auth-headline">
+      <h1>Alarm acknowledgement,<br><em>without the noise.</em></h1>
+      <p>
+        A real-time view of plant-floor alarms — severity-coded, paginated, role-aware.
+        Operators acknowledge active conditions; administrators curate the alarm catalogue.
+      </p>
+    </div>
+
+    <div class="auth-meta">
+      <span><b>SYSTEM</b>HMI/AAB v1.0</span>
+      <span><b>BUILD</b>JDK 21 · Spring 3.3 · Angular 18</span>
+      <span><b>STATUS</b><span style="color: var(--state-cleared)">● ONLINE</span></span>
+    </div>
+  </aside>
+
+  <section class="auth-pane">
+    <div class="auth-card">
+      <h2>Sign in</h2>
+      <p class="auth-sub">Authenticate to access the alarm acknowledgement board.</p>
+
+      @if (sessionExpired()) {
+        <div class="info-banner">Your session expired. Please sign in again.</div>
+      }
+
+      @if (errorMessage()) {
+        <div class="error-banner" role="alert">
+          <span>⚠</span><span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="field">
+          <label for="username">Operator ID</label>
+          <input id="username" type="text" formControlName="username"
+                 autocomplete="username" placeholder="e.g. admin" autofocus />
+          @if (showError('username')) {
+            <div class="field-error">{{ fieldError('username') }}</div>
+          }
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" formControlName="password"
+                 autocomplete="current-password" placeholder="••••••••" />
+          @if (showError('password')) {
+            <div class="field-error">{{ fieldError('password') }}</div>
+          }
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="auth.loading()">
+          @if (auth.loading()) {
+            <span class="spinner"></span> Authenticating
+          } @else {
+            Sign in
+          }
+        </button>
+      </form>
+
+      <p class="auth-bottom">
+        New here? <a routerLink="/signup">Create an account</a>
+      </p>
+
+      <div class="help-creds">
+        <b>SEEDED CREDENTIALS</b><br>
+        ADMIN&nbsp;&nbsp;&nbsp; → admin / admin123<br>
+        OPERATOR → operator / operator123
+      </div>
+    </div>
+  </section>
+</div>

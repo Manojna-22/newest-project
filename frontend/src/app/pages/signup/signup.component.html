@@ -1,0 +1,102 @@
+<div class="auth-shell">
+  <aside class="auth-side">
+    <div class="brand-mark">
+      <span class="dot"></span>
+      <span class="name">HMI<span>·</span>BOARD</span>
+    </div>
+
+    <div class="auth-headline">
+      <h1>Provision a new<br><em>operator account.</em></h1>
+      <p>
+        Create credentials with a clear role. <strong>Operators</strong> view the board and acknowledge
+        active alarms. <strong>Administrators</strong> additionally curate the alarm catalogue and prune
+        historical events.
+      </p>
+    </div>
+
+    <div class="auth-meta">
+      <span><b>POLICY</b>JWT · 24h tokens</span>
+      <span><b>HASH</b>BCrypt</span>
+      <span><b>STORAGE</b>Encrypted at rest</span>
+    </div>
+  </aside>
+
+  <section class="auth-pane">
+    <div class="auth-card">
+      <h2>Create account</h2>
+      <p class="auth-sub">All fields are required. Choose a role appropriate to your duties.</p>
+
+      @if (errorMessage()) {
+        <div class="error-banner" role="alert">
+          <span>⚠</span><span>{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="field">
+          <label for="username">Username</label>
+          <input id="username" type="text" formControlName="username"
+                 autocomplete="username" placeholder="e.g. j.lee" maxlength="50" autofocus />
+          @if (showError('username')) {
+            <div class="field-error">{{ fieldError('username') }}</div>
+          }
+        </div>
+
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" formControlName="email"
+                 autocomplete="email" placeholder="you@plant.local" />
+          @if (showError('email')) {
+            <div class="field-error">{{ fieldError('email') }}</div>
+          }
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" formControlName="password"
+                 autocomplete="new-password" placeholder="At least 6 characters"
+                 minlength="6" maxlength="100" />
+          @if (showError('password')) {
+            <div class="field-error">{{ fieldError('password') }}</div>
+          }
+        </div>
+
+        <div class="field">
+          <label for="confirm">Confirm password</label>
+          <input id="confirm" type="password" formControlName="confirm"
+                 autocomplete="new-password" placeholder="Repeat password" />
+        </div>
+
+        <div class="field">
+          <label>Role</label>
+          <div class="role-pick">
+            <button type="button"
+                    [class.active]="form.controls.role.value === 'ROLE_OPERATOR'"
+                    (click)="selectRole('ROLE_OPERATOR')">
+              <span class="rp-name">Operator</span>
+              <span class="rp-desc">VIEW · ACK</span>
+            </button>
+            <button type="button"
+                    [class.active]="form.controls.role.value === 'ROLE_ADMIN'"
+                    (click)="selectRole('ROLE_ADMIN')">
+              <span class="rp-name">Admin</span>
+              <span class="rp-desc">FULL CONTROL</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary" [disabled]="auth.loading()">
+          @if (auth.loading()) {
+            <span class="spinner"></span> Creating
+          } @else {
+            Create account
+          }
+        </button>
+      </form>
+
+      <p class="auth-bottom">
+        Already have an account? <a routerLink="/login">Sign in</a>
+      </p>
+    </div>
+  </section>
+</div>

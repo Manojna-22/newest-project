@@ -1,0 +1,107 @@
+<div class="dash-shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>HMI<span style="color: var(--accent)">·</span>BOARD</span>
+    </div>
+
+    <span class="live-tag">
+      <span class="blink"></span> Live · poll 10s
+    </span>
+
+    <span class="grow"></span>
+
+    <span class="clock mono">{{ clock() }}</span>
+
+    <div class="user-chip">
+      <div class="avatar">{{ initials() }}</div>
+      <div class="who">
+        <span class="uname">{{ auth.user()?.username }}</span>
+        <span class="role-tag" [class.admin]="auth.isAdmin()">
+          {{ auth.isAdmin() ? 'ADMIN' : 'OPERATOR' }}
+        </span>
+      </div>
+    </div>
+
+    <button class="btn-ghost danger" (click)="signout()" title="Sign out">
+      Sign out
+    </button>
+  </header>
+
+  <main class="dash-main">
+    <aside class="sidebar">
+      <section class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Status overview</span>
+          <span class="panel-sub">{{ stats()?.total ?? 0 }} alarms</span>
+        </div>
+        <app-donut-chart [stats]="stats()" />
+        <div class="kpi-row">
+          <div class="kpi active">
+            <div class="num">{{ stats()?.active ?? 0 }}</div>
+            <div class="lbl">Active</div>
+          </div>
+          <div class="kpi ack">
+            <div class="num">{{ stats()?.acknowledged ?? 0 }}</div>
+            <div class="lbl">Ack&rsquo;d</div>
+          </div>
+          <div class="kpi cleared">
+            <div class="num">{{ stats()?.cleared ?? 0 }}</div>
+            <div class="lbl">Cleared</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Severity legend</span>
+          <span class="panel-sub">By severity</span>
+        </div>
+        <app-severity-legend [counts]="stats()?.bySeverity ?? null" />
+      </section>
+    </aside>
+
+    <section class="panel">
+      <div class="panel-header">
+        <span class="panel-title">Alarm board</span>
+        <button class="add-alarm-btn" (click)="openAddModal()" title="Define a new alarm">
+          <span class="plus">+</span> New alarm
+        </button>
+      </div>
+
+      <div class="filter-bar">
+        <button class="filter-chip" [class.active]="severity() === null"
+                (click)="setSeverity(null)">
+          All <span class="ct">{{ stats()?.total ?? 0 }}</span>
+        </button>
+        @for (s of severities; track s) {
+          <button class="filter-chip" [class.active]="severity() === s"
+                  (click)="setSeverity(s)">
+            {{ s }} <span class="ct">{{ stats()?.bySeverity?.[s] ?? 0 }}</span>
+          </button>
+        }
+      </div>
+
+      <app-alarm-list
+        [alarms]="alarms()"
+        [loading]="loadingList()"
+        [isAdmin]="auth.isAdmin()"
+        (ack)="onAck($event)"
+        (delete)="onDelete($event)" />
+
+      <app-pager
+        [page]="page()"
+        [totalPages]="totalPages()"
+        [totalElements]="totalElements()"
+        [pageSize]="size()"
+        (pageChange)="setPage($event)"
+        (sizeChange)="setSize($event)" />
+    </section>
+  </main>
+
+  <app-add-alarm-modal
+    #addModal
+    [open]="addModalOpen()"
+    (close)="addModalOpen.set(false)"
+    (submitForm)="onAddAlarm($event)" />
+</div>
